@@ -1,0 +1,138 @@
+
+import os
+from config import s3, BUCKET_NAME
+
+
+# 1. Upload File
+def upload_file():
+
+    path = input("Enter file path: ")
+
+    if not os.path.isfile(path):
+        print("File not found!")
+        return
+
+    filename = os.path.basename(path)
+
+    try:
+        s3.upload_file(path, BUCKET_NAME, filename)
+        print("File uploaded successfully!")
+
+    except Exception as e:
+        print("Error:", e)
+
+
+# 2. List Files
+def list_files():
+
+    try:
+        response = s3.list_objects_v2(
+            Bucket=BUCKET_NAME
+        )
+
+        files = response.get("Contents", [])
+
+        print("\nStored Files:")
+
+        for file in files:
+            print(file["Key"])
+
+        if not files:
+            print("No files available.")
+
+    except Exception as e:
+        print("Error:", e)
+
+
+# 3. Download File
+def download_file():
+
+    filename = input("Enter filename: ")
+    location = input("Enter download path: ")
+
+    try:
+        s3.download_file(
+            BUCKET_NAME,
+            filename,
+            location
+        )
+
+        print("Download successful!")
+
+    except Exception as e:
+        print("Error:", e)
+
+
+# 4. Delete File
+def delete_file():
+
+    filename = input("Enter filename: ")
+
+    try:
+        s3.delete_object(
+            Bucket=BUCKET_NAME,
+            Key=filename
+        )
+
+        print("File deleted successfully!")
+
+    except Exception as e:
+        print("Error:", e)
+
+
+# 5. Generate File URL
+def generate_url():
+
+    filename = input("Enter filename: ")
+
+    try:
+        url = s3.generate_presigned_url(
+            "get_object",
+            Params={
+                "Bucket": BUCKET_NAME,
+                "Key": filename
+            },
+            ExpiresIn=3600
+        )
+
+        print("Temporary File URL:")
+        print(url)
+
+    except Exception as e:
+        print("Error:", e)
+
+
+# Main Menu
+while True:
+
+    print("\n===== AWS S3 FILE MANAGEMENT =====")
+    print("1. Upload File")
+    print("2. List Files")
+    print("3. Download File")
+    print("4. Delete File")
+    print("5. Generate File URL")
+    print("6. Exit")
+
+    choice = input("Enter choice: ")
+
+    if choice == "1":
+        upload_file()
+
+    elif choice == "2":
+        list_files()
+
+    elif choice == "3":
+        download_file()
+
+    elif choice == "4":
+        delete_file()
+
+    elif choice == "5":
+        generate_url()
+
+    elif choice == "6":
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice!")
